@@ -41,7 +41,7 @@ st.error("데이터베이스 연결에 실패했습니다.")
 
 
 
-st.title("스트림릿 입력 위젯 연습")
+st.title("스트림릿 Input widgets")
 # 글자 크기 : st.title(), st.header(), st.subheader(), st.write()
 
 # 1. Button (클릭 여부)
@@ -114,7 +114,7 @@ st.write(f"입력한 숫자: {number}")
 
 
 
-st.title("설문조사 양식")
+st.title("Form")
 
 # 1. with st.form(key='my_form'): 블록을 만든다
 # 'my_form'은 이 폼의 고유 이름(key)
@@ -130,5 +130,41 @@ with st.form("my_form"):
     submitted = st.form_submit_button("제출")
 
 if submitted:
-    st.success(f"제출 완료! {name}님 반갑습니다.")
-    st.write(f"나이: {age}, if agree: st.write("동의하셨습니다!)")
+    # 1. 이름과 나이를 한 줄에 보여줌
+    st.write(f"이름: {name}, 나이: {age}")
+    if agree:
+        st.success("약관에 동의했습니다.")
+
+
+# 1. 사이드바(sidebar)속성
+st.sidebar.title("설정")
+
+# 2. 사이드바에 입력 위젯들 넣기
+# st.text_input 앞에 .sidebar를 붙이는 게 핵심입니다!
+st.sidebar.text_input("이름을 입력하세요")
+
+st.sidebar.slider("나이", 8, 120, 25)
+
+st.sidebar.selectbox(
+    "좋아하는 색상을 선택하세요", 
+    ["빨강", "파랑", "초록", "노랑"]
+)
+
+
+# 1. @st.cache_data (기억하기 버튼)
+# 이건 한마디로 "이미 해본 건 다시 안 하고 기억해둘래!"라는 뜻이에요.
+# 문제점: 스트림릿은 버튼 하나만 눌러도 코드 처음부터 끝까지 다시 실행해요. 만약 3초가 걸리는 작업이 있다면, 버튼 누를 때마다 매번 3초를 기다려야 하죠.
+# 해결책: 함수 위에 @st.cache_data를 붙이면, 스트림릿이 "아, 이 함수 결과는 내가 예전에 계산해서 알고 있어!"라며 3초를 기다리지 않고 바로 결과를 보여줍니다.
+# 작성하신 코드의 오류: 이미지 예시처럼 st.title 같은 화면을 그리는 코드는 캐싱(기억)을 하면 안 돼요. 보통은 복잡한 수학 계산이나 파일 불러오기에만 씁니다.
+def change_text():
+    text = st.empty()
+    text.title('텍스트가 변할 겁니다.')
+    time.sleep(3)
+    text.info('3초가 지났습니다')
+
+change_text()
+
+import matplotlib.pyplot as plt # 1. 그래프 그리는 도구(도화지) 가져오기
+fig, ax = plt.subplots()         # 2. fig(도화지)와 ax(펜)를 준비하기
+ax.barh([1, 2], [10, 20])       # 3. 펜(ax)으로 '가로 막대 그래프(barh)' 그리기
+st.pyplot(fig)

@@ -1,153 +1,134 @@
+# 파이썬 개발 환경 구축
+# pip install streamlit
+
+# import streamlit as st 추가
 import streamlit as st
 
-st.title("🎈 My new app")
+st.title("Hello, streamlit World")
+
+name = "Eunjin"
+st.title(f"Hello, {name} ~~~~ Welcome to Stremlit World!!!")
+
+
+# Write, Magic Command
 import pandas as pd
-import math
-from pathlib import Path
+df = pd.DataFrame({
+    'A' : [1, 2, 3, 4],
+    'B' : [10, 20, 30, 40]
+})
+# 매직 커맨드 발동!
+df      # st.write(df)라고 안 써도 변수명만 적으면 나온다
 
-# Set the title and favicon that appear in the Browser's tab bar.
-st.set_page_config(
-    page_title='GDP dashboard',
-    page_icon=':earth_americas:', # This is an emoji shortcode. Could be a URL too.
-)
+# Text 출력
+import time
 
-# -----------------------------------------------------------------------------
-# Declare some useful functions.
+text = st.title('텍스트가 변할 겁니다.')
+time.sleep(2)
+text.info('2초가 지났습니다.')
 
-@st.cache_data
-def get_gdp_data():
-    """Grab GDP data from a CSV file.
+# 특정상황
+# 성공 (Green) - 저장이 완료되었거나 작업이 끝났을 때
+st.success("데이터가 성공적으로 저장되었습니다!")
 
-    This uses caching to avoid having to read the file every time. If we were
-    reading from an HTTP endpoint instead of a file, it's a good idea to set
-    a maximum age to the cache with the TTL argument: @st.cache_data(ttl='1d')
-    """
+# 정보 (Blue) - 사용자에게 안내 사항을 전달할 때
+st.info("현재 입력하신 정보는 세션 상태에 임시 저장됩니다.")
 
-    # Instead of a CSV on disk, you could read from an HTTP endpoint here too.
-    DATA_FILENAME = Path(__file__).parent/'data/gdp_data.csv'
-    raw_gdp_df = pd.read_csv(DATA_FILENAME)
+# 경고 (Yellow) - 주의가 필요하거나 필수 입력값이 누락되었을 때
+st.warning("이름 칸이 비어 있습니다. 확인해 주세요.")
 
-    MIN_YEAR = 1960
-    MAX_YEAR = 2022
-
-    # The data above has columns like:
-    # - Country Name
-    # - Country Code
-    # - [Stuff I don't care about]
-    # - GDP for 1960
-    # - GDP for 1961
-    # - GDP for 1962
-    # - ...
-    # - GDP for 2022
-    #
-    # ...but I want this instead:
-    # - Country Name
-    # - Country Code
-    # - Year
-    # - GDP
-    #
-    # So let's pivot all those year-columns into two: Year and GDP
-    gdp_df = raw_gdp_df.melt(
-        ['Country Code'],
-        [str(x) for x in range(MIN_YEAR, MAX_YEAR + 1)],
-        'Year',
-        'GDP',
-    )
-
-    # Convert years from string to integers
-    gdp_df['Year'] = pd.to_numeric(gdp_df['Year'])
-
-    return gdp_df
-
-gdp_df = get_gdp_data()
-
-# -----------------------------------------------------------------------------
-# Draw the actual page
-
-# Set the title that appears at the top of the page.
-'''
-# :earth_americas: GDP dashboard
-
-Browse GDP data from the [World Bank Open Data](https://data.worldbank.org/) website. As you'll
-notice, the data only goes to 2022 right now, and datapoints for certain years are often missing.
-But it's otherwise a great (and did I mention _free_?) source of data.
-'''
-
-# Add some spacing
-''
-''
-
-min_value = gdp_df['Year'].min()
-max_value = gdp_df['Year'].max()
-
-from_year, to_year = st.slider(
-    'Which years are you interested in?',
-    min_value=min_value,
-    max_value=max_value,
-    value=[min_value, max_value])
-
-countries = gdp_df['Country Code'].unique()
-
-if not len(countries):
-    st.warning("Select at least one country")
-
-selected_countries = st.multiselect(
-    'Which countries would you like to view?',
-    countries,
-    ['DEU', 'FRA', 'GBR', 'BRA', 'MEX', 'JPN'])
-
-''
-''
-''
-
-# Filter the data
-filtered_gdp_df = gdp_df[
-    (gdp_df['Country Code'].isin(selected_countries))
-    & (gdp_df['Year'] <= to_year)
-    & (from_year <= gdp_df['Year'])
-]
-
-st.header('GDP over time', divider='gray')
-
-''
-
-st.line_chart(
-    filtered_gdp_df,
-    x='Year',
-    y='GDP',
-    color='Country Code',
-)
-
-''
-''
+# 오류 (Red) - 시스템 에러나 잘못된 접근이 발생했을 때
+st.error("데이터베이스 연결에 실패했습니다.")
 
 
-first_year = gdp_df[gdp_df['Year'] == from_year]
-last_year = gdp_df[gdp_df['Year'] == to_year]
 
-st.header(f'GDP in {to_year}', divider='gray')
+st.title("스트림릿 입력 위젯 연습")
+# 글자 크기 : st.title(), st.header(), st.subheader(), st.write()
 
-''
+# 1. Button (클릭 여부)
+st.button('eunjin')
 
-cols = st.columns(4)
+# 1-1
+if st.button('인사하기'):
+    st.success("안녕하세요!")
 
-for i, country in enumerate(selected_countries):
-    col = cols[i % len(cols)]
+# ========================================================================
 
-    with col:
-        first_gdp = first_year[first_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
-        last_gdp = last_year[last_year['Country Code'] == country]['GDP'].iat[0] / 1000000000
+# 2. Radio (단일 선택)
+st.radio("당신의 성별은?", ["남성", "여성"])
 
-        if math.isnan(first_gdp):
-            growth = 'n/a'
-            delta_color = 'off'
-        else:
-            growth = f'{last_gdp / first_gdp:,.2f}x'
-            delta_color = 'normal'
+# 2-1
+genre = st.radio("좋아하는 장르를 고르세요", ['SF', '코미디', '로맨스'])
+st.write(f"당신의 선택: {genre}")
 
-        st.metric(
-            label=f'{country} GDP',
-            value=f'{last_gdp:,.0f}B',
-            delta=growth,
-            delta_color=delta_color
-        )
+# ========================================================================
+
+# 3. Checkbox (체크여부)
+st.checkbox("개인정보 수집에 동의합니다.")
+
+# 3-1
+agree = st.checkbox('동의하십니까?')
+if agree: st.write("동의하셨습니다!")
+
+# ========================================================================
+
+# 4. Selectbox (드롭다운 단일 선택)
+st.selectbox('좋아하는과일선택', ['banana', 'apple'])
+
+# 4-1
+option = st.selectbox('연락 수단을 선택하세요', ['Email', 'Mobile phone', 'Post'])
+st.write(f"선택된 수단: {option}")
+
+# ========================================================================
+
+# 5. Multiselect (다중 선택 - 결과가 list로 나옴)
+st.multiselect('좋아하는 색상을 모두 고르세요', ['Red', 'Green'])
+
+# 5-1
+colors = st.multiselect('좋아하는 색상을 모두 고르세요', ['Red', 'Green', 'Blue', 'Yellow'])
+st.write(f"선택한 색상들: {colors}")
+
+# ========================================================================
+
+# 6. Slider (범위 선택)
+st.slider('나이를 선택하세요', 1, 80, 37) # 시작, 끝, 기본값
+
+age = st.slider('나이를 선택하세요', 0, 100, 25) # 시작, 끝, 기본값
+st.write(f"당신은 {age}살입니다.")
+
+# ========================================================================
+
+# 7. Text Input (동작 없이 모양만)
+st.text_input("이름을 입력하라")
+
+# 7-1. Text Input (문자열 입력)
+title = st.text_input('영화 제목을 입력하세요', '기생충')
+st.write(f"입력한 제목: {title}")
+
+# ========================================================================
+
+# 8. Number Input (숫자 입력)
+st.number_input('숫자를 입력하세요')
+
+number = st.number_input('숫자를 입력하세요', min_value=0, max_value=10, value=5)
+st.write(f"입력한 숫자: {number}")
+
+
+
+st.title("설문조사 양식")
+
+# 1. with st.form(key='my_form'): 블록을 만든다
+# 'my_form'은 이 폼의 고유 이름(key)
+with st.form("my_form"):
+    st.header("사용자 입력 폼")
+
+    # 폼 안에 들어갈 입력 위젯들
+    name = st.text_input("이름")
+    age = st.number_input("나이", 1, 100)
+    agree = st.checkbox("개인정보 수집에 동의합니다.")
+
+# 2. st.form_submit_button 필수적으로 정의해야 함
+    submitted = st.form_submit_button("제출")
+
+if submitted:
+    st.success(f"제출 완료! {name}님 반갑습니다.")
+    st.write(f"나이: {age}, if agree: st.write("동의하셨습니다!)")

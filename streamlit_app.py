@@ -1,4 +1,6 @@
 import streamlit as st
+
+st.title("🎈 My new app")
 import pandas as pd
 import math
 from pathlib import Path
